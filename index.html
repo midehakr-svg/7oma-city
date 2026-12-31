@@ -55,7 +55,8 @@ input[type=color]{width:44px;height:36px}
 <div class="p h" id="steer"></div>
 <div class="p h" id="ped"></div>
 <div class="p" id="gar"></div>
-<div id="sig">dev midou | Insta: midou._.087</div>
+<div id="sig">dev midou | Insta: midou._.087 | v9</div>
+<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... v9</div>
 <script>onerror=(m,u,l)=>{document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:45%;left:10px;right:10px;direction:ltr;color:#ff6;z-index:9">'+m+' ('+l+')</div>')}</script>
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
@@ -339,5 +340,5 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000
  else{const[d,h]=[[8,3.6],[15,8],[-.8,1.6]][view];cam.position.lerp(pos.clone().addScaledVector(f,-d).setY(h),view==2?1:.12);cam.lookAt(pos.clone().addScaledVector(f,6).setY(1))}
  $('info').textContent='💰 '+dz(S.money)+(garage?'':' | '+Math.round(Math.abs(s)*3.6)+' km/h | '+(s<-.5?'R':Math.abs(s)<.5?'N':Math.min(6,1+Math.floor(Math.abs(s)/10)))+(drift?' | 🔥 '+Math.floor(drift):''))+' '+msg+' | '+W8[wx][0];
  extra(dt,now,s);R.render(sc,cam)}
-weather();ui();apply();requestAnimationFrame(loop);
+weather();ui();apply();requestAnimationFrame(loop);$('load').remove();
 </script></body></html>
