@@ -55,13 +55,13 @@ input[type=color]{width:44px;height:36px}
 <div class="p h" id="steer"></div>
 <div class="p h" id="ped"></div>
 <div class="p" id="gar"></div>
-<div id="sig">dev midou | Insta: midou._.087 | v10</div>
-<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... v10</div>
+<div id="sig">dev midou | Insta: midou._.087 | v11</div>
+<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... v11</div>
 <script>
 var dbox=document.createElement('div');dbox.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#000c;color:#ff6;font:13px monospace;direction:ltr;padding:36px 8px 6px;word-break:break-word;pointer-events:none';
 document.documentElement.appendChild(dbox);
 var dprev='';try{dprev=localStorage.getItem('dbg')||''}catch(e){}
-var now_='v10 '+innerWidth+'x'+innerHeight;
+var now_='v11 '+innerWidth+'x'+innerHeight;
 function dlog(t){now_+=' > '+t;dbox.textContent=now_+(dprev?'  ||  LAST: '+dprev:'');try{localStorage.setItem('dbg',now_)}catch(e){}}
 dlog('html');
 onerror=function(m,u,l){dlog('ERROR '+m+' @'+l)};
@@ -144,7 +144,12 @@ dlog('city');
 // car
 let car,wheels=[],lamps={},spin=.7;
 const loader=new T.GLTFLoader(),cache={};
-const model=i=>cache[i]||(cache[i]=new Promise((ok,no)=>loader.load(CARS[i][3]+'.glb',g=>ok(g.scene),undefined,no)));
+let queue=Promise.resolve(),safe=false;try{safe=localStorage.getItem('run')=='1';localStorage.setItem('run','1')}catch(e){}
+setTimeout(()=>{try{localStorage.setItem('run','0')}catch(e){}},20000);
+const load=i=>new Promise((ok,no)=>loader.load(CARS[i][3]+'.glb',g=>ok(g.scene),undefined,no));
+const model=i=>cache[i]||(cache[i]=queue=queue.catch(()=>{}).then(()=>load(i)));
+const fail=(i,e)=>{msg='خطأ '+CARS[i][3];dlog('CAR '+CARS[i][3]+': '+((e&&(e.message||e.type))||e));document.documentElement.appendChild(dbox)};
+if(safe){S.car=0;S.set=Object.assign({vol:1,ctrl:'wheel',size:1},S.set,{q:'low'})}
 function fit(src,i){const m=src.clone(true),w=new T.Group();m.rotation.y+=CARS[i][6]||0;w.add(m);w.updateMatrixWorld(true);
  let b=new T.Box3().setFromObject(w);const k=CARS[i][2]/(b.max.z-b.min.z);w.scale.setScalar(k);
  const c=b.getCenter(new T.Vector3());m.position.x-=c.x;m.position.z-=c.z;m.position.y-=b.min.y;
@@ -152,7 +157,8 @@ function fit(src,i){const m=src.clone(true),w=new T.Group();m.rotation.y+=CARS[i
 function build(){
  if(car)sc.remove(car);const i=S.car,L=CARS[i][2],c=cfg(),me=car=new T.Group();
  const body=new T.Group();body.position.y=-c.low*.04;car.add(body);
- model(i).then(src=>{if(car!==me)return;const w=fit(src,i);w.traverse(o=>{if(o.isMesh){o.material=o.material.clone();const m=o.material;m.color.set(c.paint)}});body.add(w);msg=''}).catch(()=>msg='ما لقيتش '+CARS[i][3]+'.glb');
+const ph=new T.Group();body.add(ph);box(1.7,.55,L,mat(0xb3141f,{metalness:.5,roughness:.3}),0,.65,0,ph);box(1.55,.5,L*.5,mat(0x223344,{roughness:.1}),0,1.15,-.2,ph);for(const x of[-.85,.85])for(const z of[-L*.32,L*.32])box(.3,.7,.7,mat(0x111111),x,.35,z,ph);
+ model(i).then(src=>{if(car!==me)return;const w=fit(src,i);w.traverse(o=>{if(o.isMesh){o.material=o.material.clone();const m=o.material;m.color.set(c.paint)}});body.add(w);body.remove(ph);msg=''}).catch(e=>fail(i,e));
  lamps={head:[],tail:[],l:[],r:[]};
  const lm=(col,x,z)=>{const o=box(.22,.1,.05,mat(0,{emissive:col,emissiveIntensity:0}),x,.7,z,body);o.visible=false;return o};
  for(const s of[-1,1]){const x=s*.65,f=L/2;lamps.head.push(lm(0xffffee,x,f));lamps.tail.push(lm(0xff0000,x,-f));
@@ -196,7 +202,7 @@ for(const x of[-3,0,3])box(1.4,.1,5,glow(0xffffff),x,6.5,0,room).castShadow=fals
 for(const[x,z,c]of[[-6,5,0xffffff],[6,3,0x88aaff],[0,-6,0xffaa55]]){const l=new T.PointLight(c,1,20);l.position.set(x,4,z);room.add(l)}
 let px=null;R.domElement.onpointerdown=e=>px=e.clientX+e.clientY;R.domElement.onpointermove=e=>{if(px!==null){const n=e.clientX+e.clientY;spin+=(n-px)*.01;px=n}};R.domElement.onpointerup=()=>px=null;
 // traffic models
-for(const i of[0,1,3,4,5,6])model(i).then(src=>traffic.forEach((t,n)=>{if([0,1,3,4,5,6][n%6]!==i)return;t.g.clear();const w=fit(src,i);w.traverse(o=>o.castShadow=false);t.g.add(w)})).catch(()=>{});
+for(const i of safe?[]:[0,3,4,5])model(i).then(src=>traffic.forEach((t,n)=>{if([0,3,4,5][n%4]!==i)return;const w=fit(src,i);t.g.clear();w.traverse(o=>o.castShadow=false);t.g.add(w)})).catch(()=>{});
 function world(dt,now){
  traffic.forEach((t,n)=>{const p=t.g.position,a=t.k==2?'x':'z',lim=[1480,135,1180][t.k],gap=(pos[a]-p[a])*t.dir;
   const near=!garage&&Math.abs(a=='x'?pos.z-p.z:pos.x-p.x)<2.5&&gap>0&&gap<9;
@@ -279,7 +285,7 @@ function crash(v){if(Math.abs(v)<7||hit>0)return;hit=.6;dmg=Math.min(100,dmg+Mat
   for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i);const q=p.distanceTo(h);if(q<r){p.lerp(c,f*(1-q/r)*(.5+Math.random()));a.setXYZ(i,p.x,p.y,p.z)}}
   a.needsUpdate=true;o.geometry.computeVertexNormals()})}
 // police
-function copCar(x,z,ry){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);model(13).then(src=>g.add(fit(src,13))).catch(()=>{});return g}
+function copCar(x,z,ry){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);const ph=box(1.8,1,4.2,mat(0x1a2f6b),0,.8,0,g);if(!safe)model(13).then(src=>{g.add(fit(src,13));g.remove(ph)}).catch(()=>{});return g}
 const blocks=[[165,300,1],[400,-600,0],[44,-70,1]];
 for(const[x,z,alongZ]of blocks)for(const d of[-2.5,2.5]){const bx=x+(alongZ?d:0),bz=z+(alongZ?0:d);copCar(bx,bz,alongZ?Math.PI/2:0);solid.push([bx,bz,.9]);box(alongZ?4:.3,.7,alongZ?.3:4,mat(d>0?0xd11111:0xffffff),bx+(alongZ?0:4),.5,bz+(alongZ?4:0))}
 const cop=copCar(0,0,0),cred=box(.4,.2,.3,glow(0xff0000),-.3,1.75,0,cop),blu=box(.4,.2,.3,glow(0x0044ff),.3,1.75,0,cop);cop.visible=false;
