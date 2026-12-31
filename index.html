@@ -61,8 +61,8 @@ canvas{touch-action:none}
 <div class="p h" id="steer"></div>
 <div class="p h" id="ped"></div>
 <div class="p" id="gar"></div>
-<div id="sig">dev midou | Insta: midou._.087 | V2.3</div>
-<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... V2.3</div>
+<div id="sig">dev midou | Insta: midou._.087 | V2.4</div>
+<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... V2.4</div>
 <script>onerror=(m,u,l)=>{document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:45%;left:10px;right:10px;direction:ltr;color:#ff6;z-index:9">'+m+' ('+l+')</div>')}</script>
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
@@ -339,6 +339,7 @@ function account(){const first=!S.name;who.innerHTML='<b>'+(first?'دير حسا
  $('nok').onclick=()=>{const v=$('nm').value.trim().slice(0,14);if(!v)return;if(!first){if(S.money<50000){msg='ما يكفوكش الدراهم';who.style.display='none';return}S.money-=50000}S.name=v;save();who.style.display='none'};
  if(!first)$('nno').onclick=()=>who.style.display='none'}
 const me=el('button','me');me.textContent='👤';me.onclick=account;if(!S.name)account();
+const ADMIN='midou2027'; // admin password
 // local wifi room, up to 6 players
 const Lan=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Lan,myId=Math.random().toString(36).slice(2,8),mates=new Map();let online=false,sent=0;
 const code=ip=>{const[a,b,c,d]=ip.split('.').map(Number),n=a==10?b*65536+c*256+d:a==192?17000000+c*256+d:18000000+(b-16)*65536+c*256+d;return n.toString(36).toUpperCase().padStart(5,'0')};
@@ -347,7 +348,7 @@ const lan=el('div','lan');lan.className='box';
 lan.innerHTML='<b>📶 العب مع صحابك (6 لاعبين)</b><div>كامل في نفس الويفي، ولا في بارطاج تع هاتف واحد</div><button id="host">أنشئ غرفة</button><input id="code" maxlength="5" dir="ltr" placeholder="الكود" style="text-align:center;font-size:24px;text-transform:uppercase"><button id="join">ادخل للعالم</button><div id="st" style="font-size:18px"></div><button id="lx">سكر</button>';
 const lb=el('button','lanb');lb.textContent='📶';lb.onclick=()=>lan.style.display='flex';$('lx').onclick=()=>lan.style.display='none';
 const say=t=>$('st').textContent=t;
-if(Lan)Lan.addListener('msg',e=>{try{const d=JSON.parse(e.d),id=String(d.id);if(id==myId)return;let m=mates.get(id);
+if(Lan)Lan.addListener('msg',e=>{try{const d=JSON.parse(e.d),id=String(d.id);if(id==myId)return;if(d.gift){if(d.pass===ADMIN&&d.to===myId){const v=Math.trunc(+d.money)||0,c=d.car;if(v){S.money=Math.max(0,S.money+v);msg='🎁 '+(v>0?'+':'-')+dz(Math.abs(v))}if(Number.isInteger(c)&&CARS[c]){if(!S.own.includes(c))S.own.push(c);msg='🎁 سيارة '+CARS[c][0]}save();if(garage)ui()}return}let m=mates.get(id);
  if(!m){if(mates.size>=5)return;m={g:new T.Group(),k:''};sc.add(m.g);mates.set(id,m);m.g.position.set(d.x,0,d.z)}
  m.d=d;m.seen=Date.now();const i=d.c|0,key=d.n+i;if(key!=m.k&&CARS[i]){m.k=key;m.g.clear();const t=label(String(d.n).slice(0,14),4);t.position.y=2.6;m.g.add(t);model(i).then(src=>{if(m.k==key)m.g.add(fit(src,i))}).catch(()=>{})}}catch(x){}});
 $('host').onclick=async()=>{if(!Lan)return say('تخدم غير في تطبيق APK');try{const r=await Lan.host();online=true;say('كود الغرفة: '+code(r.ip))}catch(x){say('شعل الويفي ولا البارطاج وعاود')}};

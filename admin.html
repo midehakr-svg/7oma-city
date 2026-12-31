@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DZ Admin</title>
+<style>body{font-family:Tahoma;background:#0b101b;color:#fff;padding:36px 14px}input,select,button{width:100%;box-sizing:border-box;font-size:18px;padding:11px;margin:5px 0;border-radius:10px;border:1px solid #555}button{background:#ffc400;color:#111;font-weight:bold}#list button{background:#1d2a40;color:#fff}#list button.on{background:#0b6b3a}</style></head><body>
+<h2>DZ Admin</h2>
+<input id="code" maxlength="5" dir="ltr" placeholder="كود الغرفة"><input id="pass" type="password" placeholder="كلمة السر"><button id="join">ادخل</button><div id="st"></div>
+<div id="list"></div>
+<input id="money" type="number" placeholder="الدراهم DZ (بالناقص باه تنقص)"><button id="gm">ابعث الدراهم</button>
+<select id="car"></select><button id="gc">ابعث السيارة</button>
+<script>
+const $=i=>document.getElementById(i),Lan=window.Capacitor&&Capacitor.Plugins.Lan,players=new Map();let to=null;
+'206,Golf,Golf GTI,Fast 71,Fast 72,Fast 74,Sport Noir,Sport Blanc,Sport X,Orange GT,911 GT3 RS,McLaren 720S,Cabrio,Police,Berline Argent,M5 CS,Sport Noir 2,V8 US,Electric GT,Track GT,GT Race,Wedge,R8'.split(',').forEach((n,i)=>$('car').add(new Option(n,i)));
+const addr=t=>{let n=parseInt(t,36);if(n>=18000000){n-=18000000;return'172.'+(16+(n>>16))+'.'+((n>>8)&255)+'.'+(n&255)}if(n>=17000000){n-=17000000;return'192.168.'+(n>>8)+'.'+(n&255)}return'10.'+(n>>16)+'.'+((n>>8)&255)+'.'+(n&255)};
+function draw(){const L=$('list');L.innerHTML='';for(const[id,p]of players){if(Date.now()-p.t>5000){players.delete(id);if(to==id)to=null;continue}const b=document.createElement('button');b.textContent=p.n;b.className=id==to?'on':'';b.onclick=()=>{to=id;draw()};L.append(b)}}
+setInterval(draw,1000);
+if(Lan)Lan.addListener('msg',e=>{try{const d=JSON.parse(e.d);if(!d.gift&&d.id)players.set(String(d.id),{n:String(d.n),t:Date.now()})}catch(x){}});
+$('join').onclick=async()=>{try{await Lan.join({ip:addr($('code').value.trim())});$('st').textContent='دخلت ✅'}catch(x){$('st').textContent='ما لقيتش الغرفة'}};
+function gift(g){if(!to){$('st').textContent='اختار لاعب';return}Lan.send({d:JSON.stringify(Object.assign({id:'admin',gift:1,to:to,pass:$('pass').value},g))});$('st').textContent='تبعث لـ '+players.get(to).n}
+$('gm').onclick=()=>{const v=Math.trunc(+$('money').value);if(v)gift({money:v})};$('gc').onclick=()=>gift({car:+$('car').value});
+</script></body></html>
