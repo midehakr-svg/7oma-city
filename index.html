@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
-<title>7oma City - dev midou</title>
+<title>DZ Drift - dev midou</title>
 <style>
 *{box-sizing:border-box;margin:0;user-select:none;-webkit-user-select:none}
 html{overflow:hidden;background:#000}
@@ -53,14 +53,16 @@ input,textarea{user-select:text;-webkit-user-select:text;width:100%}
 #me,#lanb,#mapb{position:fixed;top:8px;z-index:6}#me{left:108px}#lanb{left:158px}#mapb{left:208px}
 #mini{position:fixed;left:8px;top:54px;width:112px;height:112px;border-radius:50%;border:2px solid #fff;display:none}
 #map{position:fixed;inset:4%;width:92%;height:92%;z-index:8;display:none;border-radius:12px}#who{z-index:11}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#0000 55%,#0007 100%)}
+canvas{touch-action:none}
 </style></head><body>
-<div id="title">7OMA CITY<small>dev midou</small></div><div class="p" id="info"></div>
+<div id="title">DZ DRIFT<small>dev midou</small></div><div class="p" id="info"></div>
 <div class="p" id="top"></div>
 <div class="p h" id="steer"></div>
 <div class="p h" id="ped"></div>
 <div class="p" id="gar"></div>
-<div id="sig">dev midou | Insta: midou._.087 | V2.0</div>
-<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... V2.0</div>
+<div id="sig">dev midou | Insta: midou._.087 | V2.2</div>
+<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... V2.2</div>
 <script>onerror=(m,u,l)=>{document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:45%;left:10px;right:10px;direction:ltr;color:#ff6;z-index:9">'+m+' ('+l+')</div>')}</script>
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
@@ -103,7 +105,7 @@ addEventListener('pointerdown',()=>{const d=document.documentElement;if(d.reques
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(65,1,.1,500);
 const resize=()=>{const p=innerHeight>innerWidth,w=p?innerHeight:innerWidth,h=p?innerWidth:innerHeight,b=document.body.style;b.width=w+'px';b.height=h+'px';b.transform=p?'translateX('+innerWidth+'px) rotate(90deg)':'none';R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};onresize=resize;resize();
 const hemi=new T.HemisphereLight(0xffffff,0x776655,.7),sun=new T.DirectionalLight(0xffffff,.9);
-sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40});sun.shadow.mapSize.set(1024,1024);sc.add(hemi,sun,sun.target);
+sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-28,right:28,top:28,bottom:-28});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.mapSize.set(1024,1024);sc.add(hemi,sun,sun.target);
 const mat=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
 function mesh(g,m,x=0,y=0,z=0,p=sc){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
 const box=(w,h,d,m,x,y,z,p)=>mesh(new T.BoxGeometry(w,h,d),m,x,y,z,p);
@@ -207,7 +209,11 @@ mesh(new T.CylinderGeometry(16,16,10,48,1,true),mat(0x0d121d,{side:T.BackSide,ro
 for(let a=0;a<20;a++){const g=a/20*6.283;box(.12,7,.12,glow(a%5?0x23406b:0xffffff),Math.sin(g)*15.7,4,Math.cos(g)*15.7,room)}
 for(const x of[-3,0,3])box(1.4,.1,5,glow(0xffffff),x,6.5,0,room).castShadow=false;
 for(const[x,z,c]of[[-6,5,0xffffff],[6,3,0x88aaff],[0,-6,0xffaa55]]){const l=new T.PointLight(c,1,20);l.position.set(x,4,z);room.add(l)}
-let px=null;R.domElement.onpointerdown=e=>px=e.clientX+e.clientY;R.domElement.onpointermove=e=>{if(px!==null){const n=e.clientX+e.clientY;spin+=(n-px)*.01;px=n}};R.domElement.onpointerup=()=>px=null;
+let pid=null,px=0,py=0,yaw=0,tilt=0,syaw=0,stilt=0,tap=0;const cv=R.domElement;
+cv.onpointerdown=e=>{if(pid!==null)return;pid=e.pointerId;px=e.clientX;py=e.clientY;cv.setPointerCapture(pid);const n=Date.now();if(n-tap<300){yaw=tilt=0}tap=n};
+cv.onpointermove=e=>{if(e.pointerId!==pid)return;let dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;if(innerHeight>innerWidth){const t=dx;dx=dy;dy=-t}
+ if(garage)spin+=dx*.01;else{yaw-=dx*.008;tilt=Math.max(-.2,Math.min(1,tilt+dy*.004))}};
+cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===pid)pid=null};
 // traffic models
 for(const i of safe?[]:[0,3,4,5])model(i).then(src=>traffic.forEach((t,n)=>{if([0,3,4,5][n%4]!==i)return;const w=fit(src,i);t.g.clear();w.traverse(o=>o.castShadow=false);t.g.add(w)})).catch(()=>{});
 function world(dt,now){
@@ -281,7 +287,7 @@ const end=el('div','end');end.className='box';
 function popup(text,then){over=true;vel.set(0,0,0);for(const key in k)k[key]=0;end.innerHTML='<h2>'+text+'</h2>';const b=el('button','again',end);b.textContent='كمل';b.onclick=()=>{end.style.display='none';over=false;then&&then()};end.style.display='flex'}
 // places
 const label=(text,w=14)=>{const s=new T.Sprite(new T.SpriteMaterial({map:tex(512,96,g=>{g.fillStyle='#000a';g.fillRect(0,0,512,96);g.fillStyle='#fff';g.font='bold 50px Tahoma';g.textAlign='center';g.fillText(text,256,64)}),transparent:true}));s.scale.set(w,w*.19,1);return s};
-const PL=[['مقام الشهيد',320,-300],['القصبة',-260,80],['ملعب 5 جويلية',-300,280],['سوق الحومة',80,190],['محطة البنزين',190,90],['المطار',450,250],['غابة بوشاوي',-450,-250],['صحراء تاغيت',0,700],['جسر قسنطينة',-600,0],['جامع الجزائر',-250,-475],['الصابلات',350,-575]];
+const PL=[['مقام الشهيد',320,-300],['القصبة',-260,80],['ملعب 5 جويلية',-300,280],['سوق الحومة',80,190],['محطة البنزين',190,90],['المطار',450,250],['غابة بوشاوي',-450,-250],['صحراء تاغيت',0,700],['جسر قسنطينة',-850,0],['جامع الجزائر',-250,-475],['الصابلات',350,-575]];
 for(const[n,x,z]of PL){const s=label(n);s.position.set(x,24,z);sc.add(s)}
 const stone=mat(0xcfc5ae),white=mat(0xf3efe4),rock=mat(0xb9854f),wood=mat(0x8a4b2a),dark=mat(0x2c2e33);
 for(let a=0;a<3;a++){const g=a*2.094,f=box(4,44,9,stone,320+Math.sin(g)*8,21,-300+Math.cos(g)*8);f.rotation.set(-.28,g,0,'YXZ')}mesh(new T.CylinderGeometry(3,4,9,16),stone,320,45,-300);solid.push([320,-300,11]);
@@ -293,7 +299,7 @@ box(30,.1,220,dark,450,.02,250);box(18,9,40,white,485,4.5,250);solid.push([485,2
 const tg=new T.ConeGeometry(3,9,7),sg=new T.SphereGeometry(1,16,8);
 const forest=new T.InstancedMesh(tg,leaf,160),o3=new T.Object3D();for(let i=0;i<160;i++){o3.position.set(-450+(i*53%140)-70,4.5,-250+(i*31%140)-70);o3.updateMatrix();forest.setMatrixAt(i,o3.matrix)}forest.frustumCulled=false;sc.add(forest);
 for(let i=0;i<24;i++){const d=mesh(sg,rock,(i*97%300)-150,0,640+(i*61%160));d.scale.set(14+i%9,3+i%5,10+i%7)}
-for(let i=0;i<9;i++){box(3,14,12,stone,-600,7,-64+i*16)}box(10,1.2,150,dark,-600,14.6,0);
+for(let i=0;i<9;i++){box(3,14,12,stone,-850,7,-64+i*16)}box(10,1.2,150,dark,-850,14.6,0);
 // damage and sea
 function crash(v){if(Math.abs(v)<7||hit>0)return;hit=.6;dmg=Math.min(100,dmg+Math.abs(v)*.8);msg='ضرر '+Math.round(dmg)+'%';
  const d=Math.sign(v)*CARS[S.car][2]/2,at=new T.Vector3(pos.x+Math.sin(ang)*d,.8,pos.z+Math.cos(ang)*d);car.updateMatrixWorld(true);
@@ -335,6 +341,21 @@ function extra(dt,now,s){hit-=dt;netStep(now);mini.style.display=garage?'none':'
  if(pos.z<-622&&Math.abs(pos.x)<1200&&Math.abs(pos.x-170)>17){popup('خسرت! غرقت في البحر 🌊',()=>{pos.set(0,0,0);ang=0});return}
  if(++mt%8==0)draw(mini,pos.x,pos.z,.6)}
 
+// contact shadow, tyre smoke, skid marks
+const soft=(c0,c1)=>tex(128,128,g=>{const q=g.createRadialGradient(64,64,6,64,64,63);q.addColorStop(0,c0);q.addColorStop(1,c1);g.fillStyle=q;g.fillRect(0,0,128,128)});
+const flat=new T.PlaneGeometry(1,1);flat.rotateX(-Math.PI/2);
+const under=new T.Mesh(flat,new T.MeshBasicMaterial({map:soft('rgba(0,0,0,.75)','rgba(0,0,0,0)'),transparent:true,depthWrite:false}));under.scale.set(3,1,5.6);sc.add(under);
+const puff=soft('rgba(235,235,235,.8)','rgba(235,235,235,0)');
+const smoke=Array.from({length:28},()=>{const p=new T.Sprite(new T.SpriteMaterial({map:puff,transparent:true,depthWrite:false}));p.visible=false;sc.add(p);return p});
+const skidM=new T.MeshBasicMaterial({color:0x08080a,transparent:true,opacity:.5,depthWrite:false});
+const skids=Array.from({length:160},()=>{const m=new T.Mesh(flat,skidM);m.visible=false;sc.add(m);return m});let si=0,ki=0,gap=0;
+function fx(dt,s){under.visible=!garage;under.position.set(pos.x,.04,pos.z);under.rotation.y=ang;
+ const slide=!garage&&!over&&Math.abs(s)>6&&(k.h||Math.abs(vel.x*Math.cos(ang)-vel.z*Math.sin(ang))>4);gap+=dt;
+ if(slide&&gap>.045){gap=0;for(const side of[-.8,.8]){const x=pos.x-Math.sin(ang)*1.5+Math.cos(ang)*side,z=pos.z-Math.cos(ang)*1.5-Math.sin(ang)*side;
+   const m=skids[ki++%160];m.position.set(x,.05,z);m.rotation.y=Math.atan2(vel.x,vel.z);m.scale.set(.26,1,Math.max(.5,vel.length()*.06));m.visible=true;
+   if(S.set.q!='low'){const p=smoke[si++%28];p.position.set(x,.4,z);p.userData.t=0;p.visible=true}}}
+ for(const p of smoke)if(p.visible){const t=p.userData.t+=dt;p.scale.setScalar(1+t*4);p.material.opacity=Math.max(0,.6-t*.6);p.position.y+=dt;if(t>1)p.visible=false}}
+
 // music
 const player=new Audio();let songs=[],cur=0,db;
 const mu=el('div','music');mu.className='box';
@@ -373,7 +394,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000
  car.position.copy(pos);car.rotation.y=ang;if(garage){car.position.set(-600,0,0);car.rotation.y=spin}world(dt,now);
  for(const w of wheels){w.spin.rotation.x+=s*dt/.42;w.w.rotation.y=w.front?steer*.45:0}
  const blink=now%700<350;
- ft+=dt;if(++fn==60&&S.set.q=='auto'){pr=Math.max(.6,Math.min(1.25,pr+(ft>1.6?-.15:ft<1.1?.1:0)));R.setPixelRatio(pr);resize();ft=fn=0}
+ ft+=dt;if(++fn==60&&S.set.q=='auto'){pr=Math.max(.6,Math.min(Math.min(devicePixelRatio,1.75),pr+(ft>1.6?-.15:ft<1.1?.1:0)));R.setPixelRatio(pr);resize();ft=fn=0}
  lamps.head.forEach(h=>{if(h.isLight){h.visible=light;h.intensity=light==2?3.5:1.5;h.distance=light==2?100:45;h.angle=light==2?.4:.6}else h.material.emissiveIntensity=light?1:0});
  lamps.tail.forEach(h=>h.material.emissiveIntensity=k.b?1:light?.4:0);
  lamps.l.forEach(h=>h.material.emissiveIntensity=(sig&1)&&blink?1:0);lamps.r.forEach(h=>h.material.emissiveIntensity=(sig&2)&&blink?1:0);
@@ -384,8 +405,11 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000
  if(osc){osc.frequency.value=45+(Math.abs(s)%14)*7+Math.abs(s);vol.gain.value=engine&&!garage?(k.g?.09:.045):0}
  sun.position.set(pos.x+[25,55,-20,15,20][wx],[50,12,45,40,40][wx],pos.z+15);sun.target.position.copy(pos);
  if(garage){cam.position.set(-600+2.2,1.9,6.2);cam.lookAt(-600,.45,0)}
- else{const[d,h]=[[8,3.6],[15,8],[-.8,1.6]][view];cam.position.lerp(pos.clone().addScaledVector(f,-d).setY(h),view==2?1:.12);cam.lookAt(pos.clone().addScaledVector(f,6).setY(1))}
+ else{const[d,h]=[[8,3.6],[15,8],[-.8,1.6]][view];const sm=1-Math.exp(-9*dt);syaw+=(yaw-syaw)*sm;stilt+=(tilt-stilt)*sm;const a=ang+syaw,dir=new T.Vector3(Math.sin(a),0,Math.cos(a)),want=pos.clone().addScaledVector(dir,-d).setY(Math.max(.8,h+stilt*Math.max(d,3)));
+  if(view==2){cam.position.copy(pos).addScaledVector(f,.8).setY(1.6);cam.lookAt(cam.position.clone().addScaledVector(dir,6).setY(1.4-stilt*4))}
+  else{cam.position.lerp(want,1-Math.exp(-7*dt));cam.lookAt(pos.clone().addScaledVector(f,6*Math.max(0,Math.cos(syaw))).setY(1))}
+  const fov=65+Math.min(14,Math.abs(s)*.22);if(Math.abs(cam.fov-fov)>.1){cam.fov+=(fov-cam.fov)*sm;cam.updateProjectionMatrix()}}
  $('info').textContent='💰 '+dz(S.money)+(garage?'':' | '+Math.round(Math.abs(s)*3.6)+' km/h | '+(s<-.5?'R':Math.abs(s)<.5?'N':Math.min(6,1+Math.floor(Math.abs(s)/10)))+(drift?' | 🔥 '+Math.floor(drift):''))+' '+msg+' | '+W8[wx][0];
- extra(dt,now,s);R.render(sc,cam);}
+ extra(dt,now,s);fx(dt,s);R.render(sc,cam);}
 weather();ui();apply();requestAnimationFrame(loop);$('load').remove();
 </script></body></html>
