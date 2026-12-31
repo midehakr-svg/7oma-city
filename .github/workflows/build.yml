@@ -18,7 +18,7 @@ jobs:
           npm i @capacitor/core@6.1.2 @capacitor/cli@6.1.2 @capacitor/android@6.1.2 three@0.147.0
           mkdir www
           cp index.html www/
-          cp node_modules/three/build/three.min.js node_modules/three/examples/js/loaders/GLTFLoader.js *.glb www/
+          cp node_modules/three/build/three.min.js node_modules/three/examples/js/loaders/GLTFLoader.js node_modules/three/examples/js/loaders/OBJLoader.js *.glb *.obj www/
           cp *.mp3 www/ 2>/dev/null || true
           node -e "const fs=require('fs');fs.writeFileSync('www/songs.js','window.SONGS='+JSON.stringify(fs.readdirSync('www').filter(f=>/\.mp3$/i.test(f))))"
           npx cap init "7oma City" com.devmidou.homacity --web-dir www
