@@ -25,10 +25,12 @@ jobs:
           npx cap add android
           sed -i 's/<activity/<activity android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           F=$(find android/app/src/main -name MainActivity.java)
+          cp LanPlugin.java $(dirname $F)/
           cat > $F <<'EOJ'
           package com.devmidou.homacity;
           import com.getcapacitor.BridgeActivity;
           public class MainActivity extends BridgeActivity {
+            @Override public void onCreate(android.os.Bundle b) { registerPlugin(LanPlugin.class); super.onCreate(b); }
             @Override public void onWindowFocusChanged(boolean f) {
               super.onWindowFocusChanged(f);
               if (f) getWindow().getDecorView().setSystemUiVisibility(5894);
