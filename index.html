@@ -36,6 +36,7 @@ input[type=color]{width:44px;height:36px}
 <div class="p h" id="ped"></div>
 <div class="p" id="gar"></div>
 <div id="sig">dev midou | Insta: midou._.087</div>
+<script>onerror=(m,u,l)=>{document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:45%;left:10px;right:10px;direction:ltr;color:#ff6;z-index:9">'+m+' ('+l+')</div>')}</script>
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script>
@@ -131,7 +132,7 @@ for(const x of[-16,-.3,.3,16])box(.25,.02,3000,x*x<1?gold:lineM,170+x,.02,0);
 for(const x of[-10.7,-5.4,5.4,10.7])for(let z=-1500;z<1500;z+=10)box(.2,.02,4,lineM,170+x,.02,z);
 for(let z=-1500;z<1500;z+=50){box(.25,8,.25,walk,170,4,z);box(5,.2,.4,lampM,170,8,z);for(const x of[-18,18])if(x>0||Math.abs(z+25)>30)box(.6,1,50,walk,170+x,.5,z+25)}
 const onRoad=p=>(Math.abs(p.x)<140&&Math.abs(p.z)<140)||(p.x>=139&&p.x<=155&&Math.abs(p.z)<6)||(p.x>154&&p.x<186&&Math.abs(p.z)<1490);
-const nG=new T.ExtrudeGeometry(new T.Shape(hatch.map(p=>new T.Vector2(...p))),{depth:1.6,bevelEnabled:true,bevelSize:.1,bevelThickness:.1,bevelSegments:3});nG.rotateY(-Math.PI/2);nG.translate(.8,0,0);
+const nG=new T.ExtrudeGeometry(new T.Shape([[-2,.4],[2,.4],[2.1,.95],[1,1.1],[.35,1.65],[-1.4,1.65],[-2,1.1]].map(p=>new T.Vector2(...p))),{depth:1.6,bevelEnabled:true,bevelSize:.1,bevelThickness:.1,bevelSegments:3});nG.rotateY(-Math.PI/2);nG.translate(.8,0,0);
 const wG=new T.CylinderGeometry(.4,.4,.3,14);wG.rotateZ(Math.PI/2);const tyre=mat(0x111111),ng=mat(0x223344,{metalness:.9,roughness:.05}),red=mat(0x660000,{emissive:0xff0000,emissiveIntensity:.6});
 const paints=[0xffffff,0x9aa0a6,0x111111,0xb3141f,0x1f5fa8,0xe0b000].map(c=>mat(c,{metalness:.6,roughness:.25}));
 const traffic=[];for(let i=0;i<30;i++){const g=new T.Group();mesh(nG,paints[i%6],0,0,0,g);box(1.85,.4,1.35,ng,0,1.37,-.3,g);for(const x of[-.9,.9]){for(const z of[-1.3,1.3])mesh(wG,tyre,x,.4,z,g);box(.35,.15,.1,red,x*.7,.8,-2.12,g)}sc.add(g);
