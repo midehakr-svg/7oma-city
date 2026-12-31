@@ -61,8 +61,8 @@ canvas{touch-action:none}
 <div class="p h" id="steer"></div>
 <div class="p h" id="ped"></div>
 <div class="p" id="gar"></div>
-<div id="sig">dev midou | Insta: midou._.087 | V2.2</div>
-<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... V2.2</div>
+<div id="sig">dev midou | Insta: midou._.087 | V2.3</div>
+<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... V2.3</div>
 <script>onerror=(m,u,l)=>{document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:45%;left:10px;right:10px;direction:ltr;color:#ff6;z-index:9">'+m+' ('+l+')</div>')}</script>
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
@@ -132,7 +132,7 @@ const lampM=mat(0x888888,{emissive:0xffd9a0,emissiveIntensity:0});const solid=[]
 for(let i=-3;i<3;i++)for(let j=-3;j<3;j++){
  const x=i*44+22,z=j*44+22,h=8+(n*7)%11;
  box(30,.3,30,walk,x,.05,z); const[m0,m1]=fac[n%4].map(t=>{const c=t.clone();c.repeat.set(4,Math.round(h/3));c.needsUpdate=true;return c});
- const side=mat(0xffffff,{map:m0,emissive:0xffffff,emissiveMap:m1,emissiveIntensity:0}),roof=mat(0x9a8f80);sides.push(side);
+ const side=mat(0xffffff,{map:m0,bumpMap:m0,bumpScale:.06,emissive:0xffffff,emissiveMap:m1,emissiveIntensity:0}),roof=mat(0x9a8f80);sides.push(side);
  box(24,h,24,[side,side,roof,roof,side,side],x,h/2,z);solid.push([x,z,13]);box(24.6,.6,24.6,walls[n%4],x,h+.3,z);
  for(let q=0;q<3;q++){mesh(new T.CylinderGeometry(1,1,1.6,12),roof,x-7+q*6,h+1.4,z+(q%2)*5);const d=mesh(new T.SphereGeometry(.8,12,6,0,6.3,0,1.2),lineM,x+8-q*5,h+1.2,z-8);d.rotation.x=2.2}
  box(.2,6,.2,roof,x-14,3,z-14);box(1,.3,.5,lampM,x-13.6,6,z-14);
@@ -287,7 +287,7 @@ const end=el('div','end');end.className='box';
 function popup(text,then){over=true;vel.set(0,0,0);for(const key in k)k[key]=0;end.innerHTML='<h2>'+text+'</h2>';const b=el('button','again',end);b.textContent='كمل';b.onclick=()=>{end.style.display='none';over=false;then&&then()};end.style.display='flex'}
 // places
 const label=(text,w=14)=>{const s=new T.Sprite(new T.SpriteMaterial({map:tex(512,96,g=>{g.fillStyle='#000a';g.fillRect(0,0,512,96);g.fillStyle='#fff';g.font='bold 50px Tahoma';g.textAlign='center';g.fillText(text,256,64)}),transparent:true}));s.scale.set(w,w*.19,1);return s};
-const PL=[['مقام الشهيد',320,-300],['القصبة',-260,80],['ملعب 5 جويلية',-300,280],['سوق الحومة',80,190],['محطة البنزين',190,90],['المطار',450,250],['غابة بوشاوي',-450,-250],['صحراء تاغيت',0,700],['جسر قسنطينة',-850,0],['جامع الجزائر',-250,-475],['الصابلات',350,-575]];
+const PL=[['مقام الشهيد',320,-300],['القصبة',-260,80],['ملعب 5 جويلية',-300,280],['سوق الحومة',80,190],['محطة البنزين',190,90],['المطار',450,250],['غابة بوشاوي',-450,-250],['صحراء تاغيت',0,700],['جسر قسنطينة',-850,0],['جامع الجزائر',-250,-475],['الصابلات',350,-575],['سانتا كروز وهران',-800,300],['مسجد الأمير عبد القادر',300,350],['آثار تيبازة',-300,-413],['تيمقاد',450,-250],['منارة جيجل',600,-550],['منصورة تلمسان',-520,420],['الأهقار',460,670],['غرداية',-368,582]];
 for(const[n,x,z]of PL){const s=label(n);s.position.set(x,24,z);sc.add(s)}
 const stone=mat(0xcfc5ae),white=mat(0xf3efe4),rock=mat(0xb9854f),wood=mat(0x8a4b2a),dark=mat(0x2c2e33);
 for(let a=0;a<3;a++){const g=a*2.094,f=box(4,44,9,stone,320+Math.sin(g)*8,21,-300+Math.cos(g)*8);f.rotation.set(-.28,g,0,'YXZ')}mesh(new T.CylinderGeometry(3,4,9,16),stone,320,45,-300);solid.push([320,-300,11]);
@@ -300,6 +300,32 @@ const tg=new T.ConeGeometry(3,9,7),sg=new T.SphereGeometry(1,16,8);
 const forest=new T.InstancedMesh(tg,leaf,160),o3=new T.Object3D();for(let i=0;i<160;i++){o3.position.set(-450+(i*53%140)-70,4.5,-250+(i*31%140)-70);o3.updateMatrix();forest.setMatrixAt(i,o3.matrix)}forest.frustumCulled=false;sc.add(forest);
 for(let i=0;i<24;i++){const d=mesh(sg,rock,(i*97%300)-150,0,640+(i*61%160));d.scale.set(14+i%9,3+i%5,10+i%7)}
 for(let i=0;i<9;i++){box(3,14,12,stone,-850,7,-64+i*16)}box(10,1.2,150,dark,-850,14.6,0);
+// more places
+const red2=mat(0xb5523b),green2=mat(0x1f7a5c);
+const put=(g,m,x,y,z,hit)=>{const o=mesh(g,m,x,y,z);if(hit)solid.push([x,z,hit]);return o},B=(w,h,d)=>new T.BoxGeometry(w,h,d),C=(a,b,h,n=16)=>new T.CylinderGeometry(a,b,h,n);
+// سانتا كروز وهران
+put(C(20,45,18,9),rock,-800,9,300,30);put(B(18,9,14),stone,-800,22,300);put(C(2,2,18),white,-792,30,300);
+// مسجد الأمير عبد القادر قسنطينة
+put(B(30,12,26),white,300,6,350,14);put(new T.SphereGeometry(8,20,10,0,6.3,0,1.57),stone,300,12,350);for(const d of[-18,18]){put(C(1.6,2,40),white,300+d,20,350,2);put(C(0,2,6),green2,300+d,43,350)}
+// آثار تيبازة وقوس تيمقاد
+for(let i=0;i<14;i++)put(C(.8,.9,4+i*5%6),stone,-320+(i%7)*7,(4+i*5%6)/2,-420+(i/7|0)*14,1);
+for(const d of[-6,0,6])put(B(2.5,12,4),stone,450+d*1.4,6,-250,1.3);put(B(22,3,4),stone,450,13.5,-250);
+// منارة جيجل
+for(let i=0;i<5;i++)put(C(3-i*.25,3.25-i*.25,6),i%2?red2:white,600,3+i*6,-550,i?0:4);
+// المنصورة تلمسان
+put(B(9,38,9),mat(0xc9965a),-520,19,420,5);
+// الأهقار
+for(let i=0;i<14;i++){const h=25+i*13%45;put(C(2+i%4,9+i%6,h,7),rock,350+(i*67%220),h/2,600+(i*41%140),8)}
+// غرداية
+for(let i=0;i<48;i++){const x=-400+(i%8)*9,z=560+(i/8|0)*9,h=4+(6-Math.abs(i%8-3.5)-Math.abs((i/8|0)-2.5))*2;put(B(6,h,6),mat([0xd9c7a0,0xb9d0d9,0xe8ddc2][i%3]),x,h/2,z,3)}put(C(1,3,28,4),stone,-368,14,582);
+// balconies, awnings and air conditioners on the city blocks
+const bits=[[],[],[],[]],o4=new T.Object3D();
+solid.slice(0,36).forEach(([x,z],n)=>{const h=8+(n*7)%11;for(let q=0;q<4;q++){const a=q*1.5708,sx=Math.sin(a),cz=Math.cos(a),add=(list,off,y,out,w,hh,d)=>list.push([x+sx*(12+out)+cz*off,y,z+cz*(12+out)-sx*off,a,w,hh,d]);
+ for(let y=5.2;y<h-1;y+=3.2)for(const off of[-7,0,7]){add(bits[0],off,y-1,.5,3.6,.18,1);add(bits[1],off,y-.35,.98,3.6,.08,.06);for(let r=-1.7;r<=1.7;r+=.85)add(bits[1],off+r,y-.65,.98,.06,.6,.06);add(bits[2],off+2.4,y-.2,.2,.8,.5,.4)}
+ for(const off of[-8,8])add(bits[3],off,4,.7,4,.15,1.5);add(bits[0],0,h-.2,.3,24.6,.35,.6)}});
+[white,dark,lineM,mat(0x9e2b25)].forEach((m,j)=>{const im=new T.InstancedMesh(B(1,1,1),m,bits[j].length);bits[j].forEach(([x,y,z,a,w,h,d],i)=>{o4.position.set(x,y,z);o4.rotation.y=a;o4.scale.set(w,h,d);o4.updateMatrix();im.setMatrixAt(i,o4.matrix)});im.frustumCulled=false;im.receiveShadow=true;sc.add(im)});
+for(const[n,x,z]of PL.slice(11)){const s=label(n);s.position.set(x,n=='الأهقار'?80:45,z);sc.add(s)}
+
 // damage and sea
 function crash(v){if(Math.abs(v)<7||hit>0)return;hit=.6;dmg=Math.min(100,dmg+Math.abs(v)*.8);msg='ضرر '+Math.round(dmg)+'%';
  const d=Math.sign(v)*CARS[S.car][2]/2,at=new T.Vector3(pos.x+Math.sin(ang)*d,.8,pos.z+Math.cos(ang)*d);car.updateMatrixWorld(true);
@@ -313,27 +339,28 @@ function account(){const first=!S.name;who.innerHTML='<b>'+(first?'دير حسا
  $('nok').onclick=()=>{const v=$('nm').value.trim().slice(0,14);if(!v)return;if(!first){if(S.money<50000){msg='ما يكفوكش الدراهم';who.style.display='none';return}S.money-=50000}S.name=v;save();who.style.display='none'};
  if(!first)$('nno').onclick=()=>who.style.display='none'}
 const me=el('button','me');me.textContent='👤';me.onclick=account;if(!S.name)account();
-// local wifi, two players
-let pc,ch,friend,fdata,sent=0;const lan=el('div','lan');lan.className='box';
-lan.innerHTML='<b>📶 العب مع صاحبك (نفس الويفي)</b><textarea id="code" rows="4" dir="ltr"></textarea><button id="host">1. أنا المضيف: دير كود</button><button id="join">2. أنا الضيف: لصق كود المضيف واضغط</button><button id="fin">3. المضيف: لصق كود الضيف واضغط</button><div id="st"></div><button id="lx">سكر</button>';
+// local wifi room, up to 6 players
+const Lan=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Lan,myId=Math.random().toString(36).slice(2,8),mates=new Map();let online=false,sent=0;
+const code=ip=>{const[a,b,c,d]=ip.split('.').map(Number),n=a==10?b*65536+c*256+d:a==192?17000000+c*256+d:18000000+(b-16)*65536+c*256+d;return n.toString(36).toUpperCase().padStart(5,'0')};
+const addr=t=>{let n=parseInt(t,36);if(n>=18000000){n-=18000000;return'172.'+(16+(n>>16))+'.'+((n>>8)&255)+'.'+(n&255)}if(n>=17000000){n-=17000000;return'192.168.'+(n>>8)+'.'+(n&255)}return'10.'+(n>>16)+'.'+((n>>8)&255)+'.'+(n&255)};
+const lan=el('div','lan');lan.className='box';
+lan.innerHTML='<b>📶 العب مع صحابك (6 لاعبين)</b><div>كامل في نفس الويفي، ولا في بارطاج تع هاتف واحد</div><button id="host">أنشئ غرفة</button><input id="code" maxlength="5" dir="ltr" placeholder="الكود" style="text-align:center;font-size:24px;text-transform:uppercase"><button id="join">ادخل للعالم</button><div id="st" style="font-size:18px"></div><button id="lx">سكر</button>';
 const lb=el('button','lanb');lb.textContent='📶';lb.onclick=()=>lan.style.display='flex';$('lx').onclick=()=>lan.style.display='none';
-const wire=c=>{ch=c;c.onopen=()=>$('st').textContent='تكونيكتا ✅';c.onclose=()=>{$('st').textContent='تقطع الاتصال';if(friend)sc.remove(friend);friend=null};c.onmessage=e=>{try{fdata=JSON.parse(e.data)}catch(x){}}};
-const peer=()=>{if(pc)pc.close();pc=new RTCPeerConnection({iceServers:[]});pc.ondatachannel=e=>wire(e.channel)};
-const give=async d=>{await pc.setLocalDescription(d);await new Promise(ok=>{pc.onicegatheringstatechange=()=>pc.iceGatheringState=='complete'&&ok();setTimeout(ok,3000)});$('code').value=btoa(JSON.stringify(pc.localDescription));$('code').select();$('st').textContent='كوبي هاذ الكود وابعثه لصاحبك'};
-const read=()=>JSON.parse(atob($('code').value.trim())),bad=()=>$('st').textContent='الكود ماشي صحيح';
-$('host').onclick=async()=>{try{peer();wire(pc.createDataChannel('g'));await give(await pc.createOffer())}catch(e){bad()}};
-$('join').onclick=async()=>{try{const d=read();peer();await pc.setRemoteDescription(d);await give(await pc.createAnswer())}catch(e){bad()}};
-$('fin').onclick=async()=>{try{await pc.setRemoteDescription(read())}catch(e){bad()}};
-function netStep(now){if(ch&&ch.readyState=='open'&&now-sent>80){sent=now;ch.send(JSON.stringify({n:S.name,c:S.car,x:pos.x,z:pos.z,a:ang,g:garage}))}
- if(!fdata)return;const d=fdata,i=d.c|0;if(!CARS[i])return;
- if(!friend||friend.userData.k!=d.n+i){if(friend)sc.remove(friend);const f=friend=new T.Group();f.userData.k=d.n+i;const t=label(String(d.n).slice(0,14),4);t.position.y=2.6;f.add(t);sc.add(f);model(i).then(src=>f.add(fit(src,i))).catch(()=>{});f.position.set(d.x,0,d.z)}
- friend.position.lerp(new T.Vector3(d.x,0,d.z),.3);friend.rotation.y=d.a;friend.visible=!d.g}
+const say=t=>$('st').textContent=t;
+if(Lan)Lan.addListener('msg',e=>{try{const d=JSON.parse(e.d),id=String(d.id);if(id==myId)return;let m=mates.get(id);
+ if(!m){if(mates.size>=5)return;m={g:new T.Group(),k:''};sc.add(m.g);mates.set(id,m);m.g.position.set(d.x,0,d.z)}
+ m.d=d;m.seen=Date.now();const i=d.c|0,key=d.n+i;if(key!=m.k&&CARS[i]){m.k=key;m.g.clear();const t=label(String(d.n).slice(0,14),4);t.position.y=2.6;m.g.add(t);model(i).then(src=>{if(m.k==key)m.g.add(fit(src,i))}).catch(()=>{})}}catch(x){}});
+$('host').onclick=async()=>{if(!Lan)return say('تخدم غير في تطبيق APK');try{const r=await Lan.host();online=true;say('كود الغرفة: '+code(r.ip))}catch(x){say('شعل الويفي ولا البارطاج وعاود')}};
+$('join').onclick=async()=>{if(!Lan)return say('تخدم غير في تطبيق APK');const t=$('code').value.trim();if(!/^[0-9a-z]{5}$/i.test(t))return say('الكود فيه 5');say('راه يتكونيكتا...');try{await Lan.join({ip:addr(t)});online=true;say('دخلت للعالم ✅')}catch(x){say('ما لقيتش الغرفة')}};
+function netStep(now){if(online&&now-sent>100){sent=now;Lan.send({d:JSON.stringify({id:myId,n:S.name,c:S.car,x:pos.x,z:pos.z,a:ang,g:garage})})}
+ for(const[id,m]of mates){if(Date.now()-m.seen>4000){sc.remove(m.g);mates.delete(id);continue}m.g.position.lerp(new T.Vector3(m.d.x,0,m.d.z),.3);m.g.rotation.y=m.d.a;m.g.visible=!m.d.g}}
+
 // map
 const mini=el('canvas','mini');mini.width=mini.height=160;const mp=el('canvas','map');mp.width=900;mp.height=600;mp.onclick=()=>mp.style.display='none';
 function draw(c,cx,cz,k,names){const g=c.getContext('2d'),X=x=>c.width/2+(x-cx)*k,Z=z=>c.height/2+(z-cz)*k,R2=(x,z,w,h,col)=>{g.fillStyle=col;g.fillRect(X(x),Z(z),w*k,h*k)};
  R2(-3000,-3000,6000,6000,'#8d8a5c');R2(-1300,-1322,2600,700,'#1d6f8f');R2(-132,-132,264,264,'#555');R2(155,-1500,30,3000,'#222');R2(-1200,-609,2400,18,'#222');
  g.textAlign='center';g.font='bold 18px Tahoma';for(const[n,x,z]of PL){R2(x-8,z-8,16,16,'#ffc400');if(names){g.fillStyle='#fff';g.fillText(n,X(x),Z(z)-10)}}
- const dot=(x,z,col)=>{g.fillStyle=col;g.beginPath();g.arc(X(x),Z(z),6,0,7);g.fill()};if(friend)dot(friend.position.x,friend.position.z,'#3af');dot(pos.x,pos.z,'#f22')}
+ const dot=(x,z,col)=>{g.fillStyle=col;g.beginPath();g.arc(X(x),Z(z),6,0,7);g.fill()};for(const m of mates.values())dot(m.g.position.x,m.g.position.z,'#3af');dot(pos.x,pos.z,'#f22')}
 const mb=el('button','mapb');mb.textContent='🗺️';mb.onclick=()=>{mp.style.display='block';draw(mp,-60,-20,.36,true)};
 function extra(dt,now,s){hit-=dt;netStep(now);mini.style.display=garage?'none':'block';
  if(garage){if(dmg){const c=Math.round(dmg)*500;S.money=Math.max(0,S.money-c);msg='تصليح: '+dz(c);dmg=0;save()}return}
