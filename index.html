@@ -55,13 +55,23 @@ input[type=color]{width:44px;height:36px}
 <div class="p h" id="steer"></div>
 <div class="p h" id="ped"></div>
 <div class="p" id="gar"></div>
-<div id="sig">dev midou | Insta: midou._.087 | v9</div>
-<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... v9</div>
-<script>onerror=(m,u,l)=>{document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:45%;left:10px;right:10px;direction:ltr;color:#ff6;z-index:9">'+m+' ('+l+')</div>')}</script>
+<div id="sig">dev midou | Insta: midou._.087 | v10</div>
+<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... v10</div>
+<script>
+var dbox=document.createElement('div');dbox.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;background:#000c;color:#ff6;font:13px monospace;direction:ltr;padding:36px 8px 6px;word-break:break-word;pointer-events:none';
+document.documentElement.appendChild(dbox);
+var dprev='';try{dprev=localStorage.getItem('dbg')||''}catch(e){}
+var now_='v10 '+innerWidth+'x'+innerHeight;
+function dlog(t){now_+=' > '+t;dbox.textContent=now_+(dprev?'  ||  LAST: '+dprev:'');try{localStorage.setItem('dbg',now_)}catch(e){}}
+dlog('html');
+onerror=function(m,u,l){dlog('ERROR '+m+' @'+l)};
+addEventListener('error',function(e){if(e.target&&e.target.src)dlog('FILE '+e.target.src.split('/').pop())},true);
+addEventListener('unhandledrejection',function(e){dlog('PROMISE '+e.reason)});
+</script>
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
 <script src="songs.js"></script>
-<script>
+<script type="text/plain" id="game">
 const $=id=>document.getElementById(id),T=THREE;
 // name, price, length, file, top speed, accel, rotation
 const CARS=[
@@ -84,7 +94,7 @@ try{S=Object.assign(S,JSON.parse(localStorage.getItem('7oma')))}catch(e){}
 const save=()=>{try{localStorage.setItem('7oma',JSON.stringify(S))}catch(e){}};
 const cfg=()=>S.cfg[S.car]||(S.cfg[S.car]={paint:'#d8dde3',rim:'#c0c0c0',tint:0,low:0,wing:0,eng:0});
 
-const R=new T.WebGLRenderer({antialias:true});let pr=1,ft=0,fn=0;R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.outputEncoding=T.sRGBEncoding;if(T.ColorManagement)T.ColorManagement.legacyMode=false;
+dlog('three'+T.REVISION);const R=new T.WebGLRenderer({antialias:true});let pr=1,ft=0,fn=0;R.setPixelRatio(pr);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.outputEncoding=T.sRGBEncoding;if(T.ColorManagement)T.ColorManagement.legacyMode=false;
 addEventListener('pointerdown',()=>{const d=document.documentElement;if(d.requestFullscreen&&!document.fullscreenElement)d.requestFullscreen().then(()=>screen.orientation.lock('landscape')).catch(()=>{})});document.body.prepend(R.domElement);
 const sc=new T.Scene(),cam=new T.PerspectiveCamera(65,1,.1,500);
 const resize=()=>{const p=innerHeight>innerWidth,w=p?innerHeight:innerWidth,h=p?innerWidth:innerHeight,b=document.body.style;b.width=w+'px';b.height=h+'px';b.transform=p?'translateX('+innerWidth+'px) rotate(90deg)':'none';R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()};onresize=resize;resize();
@@ -105,6 +115,7 @@ if(a){g.fillStyle='#ddd';g.fillRect(x+130,y+180,55,35)}}})}
 const fac=['#efe9da','#e2cc9c','#f2f2ec','#cf9468'].map(c=>[facade(c),facade(c,true)]);
 const sides=[];
 
+dlog('webgl');
 // city
 const asphalt=mat(0xffffff,{map:road,bumpMap:road,bumpScale:.04});box(400,1,400,asphalt,0,-.5,0).castShadow=false;
 const lineM=mat(0xe8e8e8),walk=mat(0xb8ae9c),blue=mat(0x1f5fa8),trunk=mat(0x7a5a38),leaf=mat(0x2f6b2f);
@@ -129,6 +140,7 @@ for(const[x,z]of[[8,20],[-8,-30],[36,8]]){box(.15,7,.15,lineM,x,3.5,z);mesh(new 
 const coins=[];const gold=mat(0xffc400,{metalness:.7,roughness:.3});
 for(let i=0;i<30;i++){const c=mesh(new T.CylinderGeometry(.8,.8,.15,20),gold,(i%7-3)*44,1,((i*37)%240)-120);c.rotation.x=Math.PI/2;coins.push(c)}
 
+dlog('city');
 // car
 let car,wheels=[],lamps={},spin=.7;
 const loader=new T.GLTFLoader(),cache={};
@@ -311,7 +323,7 @@ $('mok').insertAdjacentHTML('beforebegin','<label>رابط يوتيوب (يحت�
 $('ytgo').onclick=()=>{const v=$('link').value.match(/(?:youtu\.be\/|v=|shorts\/|live\/|embed\/)([\w-]{11})/);if(!v){$('song').textContent='الرابط ماشي صحيح';return}
  player.pause();yt.innerHTML='<button>✖</button><iframe allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/'+v[1]+'?autoplay=1&playsinline=1"></iframe>';yt.style.display='block';yt.firstChild.onclick=closeYt;mu.style.display='none'};
 
-let last=performance.now();
+let frames=0,last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;
  const[name,,L,,top,acc]=CARS[S.car],c=cfg(),f=new T.Vector3(Math.sin(ang),0,Math.cos(ang));
  let s=vel.dot(f);const lat=vel.clone().addScaledVector(f,-s);let steer=0;
@@ -339,6 +351,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000
  if(garage){cam.position.set(-600+2.2,1.9,6.2);cam.lookAt(-600,.45,0)}
  else{const[d,h]=[[8,3.6],[15,8],[-.8,1.6]][view];cam.position.lerp(pos.clone().addScaledVector(f,-d).setY(h),view==2?1:.12);cam.lookAt(pos.clone().addScaledVector(f,6).setY(1))}
  $('info').textContent='💰 '+dz(S.money)+(garage?'':' | '+Math.round(Math.abs(s)*3.6)+' km/h | '+(s<-.5?'R':Math.abs(s)<.5?'N':Math.min(6,1+Math.floor(Math.abs(s)/10)))+(drift?' | 🔥 '+Math.floor(drift):''))+' '+msg+' | '+W8[wx][0];
- extra(dt,now,s);R.render(sc,cam)}
-weather();ui();apply();requestAnimationFrame(loop);$('load').remove();
-</script></body></html>
+ extra(dt,now,s);R.render(sc,cam);if(frames<3&&++frames==3){dlog('OK');setTimeout(()=>dbox.remove(),8000)}}
+dlog('world');weather();dlog('sky');ui();dlog('ui');apply();dlog('apply');requestAnimationFrame(loop);$('load').remove();
+</script><script>dlog('files three='+!!window.THREE+' loader='+!!(window.THREE&&THREE.GLTFLoader));
+setTimeout(function(){dlog('start');var g=document.createElement('script');g.textContent=document.getElementById('game').textContent;document.body.appendChild(g)},700);</script>
+</body></html>
