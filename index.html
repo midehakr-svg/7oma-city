@@ -40,6 +40,15 @@ input[type=color]{width:44px;height:36px}
 #ped button:active{transform:perspective(200px) rotateX(18deg)}
 #top button{border-radius:50px;background:radial-gradient(#3a3f47,#101216);border-color:#777}
 #map{position:fixed;inset:5%;width:90%;height:90%;z-index:8;display:none;background:#10241c;border-radius:12px}
+#gear{position:fixed;left:8px;top:8px;z-index:6}
+#mini{position:fixed;left:8px;top:54px;width:112px;height:112px;border-radius:50%;border:2px solid #fff;display:none}
+#top{left:128px}
+.box{position:fixed;inset:8% 22%;z-index:9;background:#0b101bf2;border:2px solid #ffc400;border-radius:14px;padding:14px;display:none;flex-direction:column;gap:12px;overflow:auto;text-align:center}
+.box input,.box select{width:100%;font-size:16px}
+#steer{transform-origin:bottom left}#ped{transform-origin:bottom right}#top{transform-origin:top center}
+#note{position:fixed;left:64px;top:8px;z-index:6}
+#note{position:fixed;left:58px;top:8px;z-index:6}
+#yt{position:fixed;left:126px;bottom:8px;width:200px;z-index:7;display:none}#yt iframe{width:200px;height:200px;border:0;display:block}
 </style></head><body>
 <div id="title">7OMA CITY<small>dev midou</small></div><div class="p" id="info"></div>
 <div class="p" id="top"></div>
@@ -50,6 +59,7 @@ input[type=color]{width:44px;height:36px}
 <script>onerror=(m,u,l)=>{document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:45%;left:10px;right:10px;direction:ltr;color:#ff6;z-index:9">'+m+' ('+l+')</div>')}</script>
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
+<script src="songs.js"></script>
 <script>
 const $=id=>document.getElementById(id),T=THREE;
 // name, price, length, file, top speed, accel, rotation
@@ -178,7 +188,7 @@ function world(dt,now){
  traffic.forEach((t,n)=>{const p=t.g.position,a=t.k==2?'x':'z',lim=[1480,135,1180][t.k],gap=(pos[a]-p[a])*t.dir;
   const near=!garage&&Math.abs(a=='x'?pos.z-p.z:pos.x-p.x)<2.5&&gap>0&&gap<9;
   if(!near)p[a]+=t.dir*t.v*dt;if(p[a]*t.dir>lim)p[a]=-t.dir*lim;
-  t.g.visible=(n%10)<[10,9,3,6,5][wx]&&Math.abs(p.x-car.position.x)+Math.abs(p.z-car.position.z)<150});
+  t.g.visible=(n%10)<[10,9,3,6,5][wx]&&Math.abs(p.x-car.position.x)+Math.abs(p.z-car.position.z)<VD});
  for(const h of people){h.t+=dt*1.5;const u=h.t%112,e=Math.floor(u/28),d=u%28-14,r=14;
   h.g.position.set(h.b[0]+[d,r,-d,-r][e],.2,h.b[1]+[-r,d,r,-d][e]);h.g.rotation.y=[1.57,0,-1.57,3.14][e];
   const w=Math.sin(now/160+h.b[0])*.6;h.legs[0].rotation.x=w;h.legs[1].rotation.x=-w;h.arms[0].rotation.x=-w;h.arms[1].rotation.x=w}
@@ -198,8 +208,8 @@ if(wx<2){g.shadowColor='#ffdf90';g.shadowBlur=50;g.fillStyle='#fffbe8';g.beginPa
 function weather(){const[,col,su,h,w]=W8[wx];sc.background=sc.environment=sky();sc.fog=new T.Fog(col,wx==4?5:60,wx==4?55:260);sun.intensity=su*1.8;sun.color.set(wx==1?0xffa560:0xffffff);hemi.intensity=h*.6;R.toneMappingExposure=wx==2?.8:1;sides.forEach(m=>m.emissiveIntensity=w);lampM.emissiveIntensity=w*2;winM.emissiveIntensity=w;rain.visible=wx==3;asphalt.roughness=wx==3?.15:.85;asphalt.metalness=wx==3?.35:0}
 
 // sound
-let ac,osc,vol;function audio(){if(ac)return;ac=new(window.AudioContext||webkitAudioContext)();osc=ac.createOscillator();vol=ac.createGain();osc.type='sawtooth';vol.gain.value=0;const lp=ac.createBiquadFilter();lp.frequency.value=600;osc.connect(lp);const o2=ac.createOscillator();o2.type='square';o2.frequency.value=38;o2.connect(lp);o2.start();lp.connect(vol).connect(ac.destination);osc.start()}
-function horn(){audio();for(const f of[400,500]){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.4)}}
+let ac,osc,vol;function audio(){if(ac)return;ac=new(window.AudioContext||webkitAudioContext)();mg=ac.createGain();mg.gain.value=S.set.vol;mg.connect(ac.destination);osc=ac.createOscillator();vol=ac.createGain();osc.type='sawtooth';vol.gain.value=0;const lp=ac.createBiquadFilter();lp.frequency.value=600;osc.connect(lp);const o2=ac.createOscillator();o2.type='square';o2.frequency.value=38;o2.connect(lp);o2.start();lp.connect(vol).connect(mg);osc.start()}
+function horn(){audio();for(const f of[400,500]){const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.08;o.connect(g).connect(mg);o.start();o.stop(ac.currentTime+.4)}}
 
 // controls
 const k={};let garage=true,engine=true,light=false,sig=0,view=0,door=false;
@@ -232,22 +242,90 @@ function ui(){
  btn('side','موتور '+c.eng+'/3'+(c.eng<3?' ('+dz(150000)+')':''),()=>{if(c.eng<3&&S.money>=150000){S.money-=150000;c.eng++;ui()}});
  btn('gar','العب',()=>{garage=false;msg='';cam.position.set(pos.x,4,pos.z-9);ui()}).id='go'}
 
+S.set=Object.assign({vol:1,ctrl:'wheel',q:'auto',size:1},S.set);
+let mg,VD=150,over=false,dmg=0,hit=0,chase=false,hold=0,mt=0;
+const el=(tag,id,p=document.body)=>{const e=document.createElement(tag);e.id=id;p.appendChild(e);return e};
+const arrows=[['◀','l'],['▶','r']].map(([t,key])=>btn('steer',t,0,key));
+function apply(){const o=S.set;if(mg)mg.gain.value=o.vol;wh.style.display=o.ctrl=='wheel'?'block':'none';arrows.forEach(a=>a.style.display=o.ctrl=='wheel'?'none':'block');
+ for(const id of['steer','ped','top'])$(id).style.transform='scale('+o.size+')';
+ const q=o.q;sun.castShadow=q!='low';const sz=q=='high'?2048:1024;if(sun.shadow.map&&sun.shadow.mapSize.x!=sz){sun.shadow.map.dispose();sun.shadow.map=null}sun.shadow.mapSize.set(sz,sz);
+ pr=q=='low'?.65:q=='high'?Math.min(devicePixelRatio,2):1;VD=q=='low'?80:q=='high'?250:150;R.setPixelRatio(pr);resize();save()}
+const panel=el('div','set');panel.className='box';
+panel.innerHTML='<b>الإعدادات</b><label>الصوت<input id="vol" type="range" min="0" max="1" step="0.05"></label><label>الدوران<select id="ctrl"><option value="wheel">فولان</option><option value="arrows">أزرار يمين ويسار</option></select></label><label>الغرافيكس<select id="q"><option value="auto">أوتوماتيك</option><option value="low">ضعيف (هاتف قديم)</option><option value="mid">متوسط</option><option value="high">عالي</option></select></label><label>كبر الأزرار<input id="size" type="range" min="0.6" max="1.4" step="0.05"></label><button id="ok">تم</button>';
+const openSet=()=>{for(const key in S.set)$(key).value=S.set[key];panel.style.display='flex'};
+const gear=el('button','gear');gear.textContent='⚙️';gear.onclick=openSet;
+for(const key in S.set){const i=$(key);i.oninput=()=>{S.set[key]=key=='vol'||key=='size'?+i.value:i.value;apply()}}
+$('ok').onclick=()=>panel.style.display='none';
+const end=el('div','end');end.className='box';
+function popup(text,then){over=true;vel.set(0,0,0);for(const key in k)k[key]=0;end.innerHTML='<h2>'+text+'</h2>';const b=el('button','again',end);b.textContent='كمل';b.onclick=()=>{end.style.display='none';over=false;then&&then()};end.style.display='flex'}
+// damage
+function crash(v){if(Math.abs(v)<7||hit>0)return;hit=.6;dmg=Math.min(100,dmg+Math.abs(v)*.8);msg='ضرر '+Math.round(dmg)+'%';
+ const L=CARS[S.car][2],d=Math.sign(v)*L/2,at=new T.Vector3(pos.x+Math.sin(ang)*d,.8,pos.z+Math.cos(ang)*d);car.updateMatrixWorld(true);
+ car.traverse(o=>{if(!o.isMesh||!o.material.map)return;if(!o.userData.own){o.geometry=o.geometry.clone();o.userData.own=true}
+  const a=o.geometry.attributes.position,h=o.worldToLocal(at.clone()),c=o.worldToLocal(new T.Vector3(pos.x,.7,pos.z)),r=h.distanceTo(c)*.65,p=new T.Vector3(),f=Math.min(.3,Math.abs(v)/110);
+  for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i);const q=p.distanceTo(h);if(q<r){p.lerp(c,f*(1-q/r)*(.5+Math.random()));a.setXYZ(i,p.x,p.y,p.z)}}
+  a.needsUpdate=true;o.geometry.computeVertexNormals()})}
+// police
+function copCar(x,z,ry){const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);model(13).then(src=>g.add(fit(src,13))).catch(()=>{});return g}
+const blocks=[[165,300,1],[400,-600,0],[44,-70,1]];
+for(const[x,z,alongZ]of blocks)for(const d of[-2.5,2.5]){const bx=x+(alongZ?d:0),bz=z+(alongZ?0:d);copCar(bx,bz,alongZ?Math.PI/2:0);solid.push([bx,bz,.9]);box(alongZ?4:.3,.7,alongZ?.3:4,mat(d>0?0xd11111:0xffffff),bx+(alongZ?0:4),.5,bz+(alongZ?4:0))}
+const cop=copCar(0,0,0),cred=box(.4,.2,.3,glow(0xff0000),-.3,1.75,0,cop),blu=box(.4,.2,.3,glow(0x0044ff),.3,1.75,0,cop);cop.visible=false;
+const mini=el('canvas','mini');mini.width=mini.height=160;
+function extra(dt,now,s){const play=!garage;mini.style.display=play?'block':'none';hit-=dt;
+ if(!play){if(dmg){S.money=Math.max(0,S.money-Math.round(dmg)*500);msg='تصليح: '+dz(Math.round(dmg)*500);dmg=0;save()}chase=cop.visible=false;return}
+ if(over)return;
+ if(dmg>=100&&vel.length()>8)vel.setLength(8);
+ if(pos.z<-622&&Math.abs(pos.x)<1200&&Math.abs(pos.x-170)>17){popup('خسرت! غرقت في البحر 🌊',()=>{pos.set(0,0,0);ang=0;chase=cop.visible=false});return}
+ if(!chase&&Math.abs(s)>16&&blocks.some(b=>Math.hypot(pos.x-b[0],pos.z-b[1])<18)){chase=cop.visible=true;hold=0;cop.position.set(pos.x-Math.sin(ang)*25,0,pos.z-Math.cos(ang)*25);msg='🚨 الشرطة وراك!'}
+ if(chase){const dx=pos.x-cop.position.x,dz2=pos.z-cop.position.z,d=Math.hypot(dx,dz2),v=Math.min(30,8+d*.6);
+  if(d>3.5){cop.position.x+=dx/d*v*dt;cop.position.z+=dz2/d*v*dt;cop.rotation.y=Math.atan2(dx,dz2)}
+  cred.visible=now%400<200;blu.visible=!cred.visible;hold=d<7&&Math.abs(s)<4?hold+dt:0;
+  if(hold>1.5){chase=cop.visible=false;S.money=Math.max(0,S.money-20000);save();popup('🚔 حبسوك! مخالفة '+dz(20000))}
+  else if(d>130){chase=cop.visible=false;msg='هربت من الشرطة'}}
+ if(++mt%6)return;const g=mini.getContext('2d');g.fillStyle='#8d8a5c';g.fillRect(0,0,160,160);g.save();g.translate(80,80);g.rotate(ang-Math.PI);g.translate(-pos.x*.5,-pos.z*.5);
+ g.fillStyle='#1d6f8f';g.fillRect(-600,-800,1200,489);g.fillStyle='#444';for(let i=-3;i<=3;i++){g.fillRect(i*22-4,-70,8,140);g.fillRect(-70,i*22-4,140,8)}g.fillRect(77,-750,16,1500);g.fillRect(-600,-305,1200,9);
+ g.fillStyle='#1f7a5c';g.fillRect(-140,-280,40,30);g.fillStyle='#06f';for(const b of blocks)g.fillRect(b[0]*.5-4,b[1]*.5-4,8,8);if(chase){g.fillStyle='#f00';g.fillRect(cop.position.x*.5-5,cop.position.z*.5-5,10,10)}
+ g.restore();g.fillStyle='#ffc400';g.beginPath();g.moveTo(80,68);g.lineTo(87,90);g.lineTo(73,90);g.fill()}
+
+// music
+const player=new Audio();let songs=[],cur=0,db;
+const mu=el('div','music');mu.className='box';
+mu.innerHTML='<b>🎵 الراديو تاعك</b><div id="song">ما كاش أغاني، زيد MP3 من هاتفك</div><label>➕ زيد أغاني<input id="files" type="file" accept="audio/*,.mp3" multiple></label><div><button id="prev">⏮</button> <button id="play">⏯</button> <button id="next">⏭</button></div><label>صوت الأغاني<input id="mvol" type="range" min="0" max="1" step="0.05" value="0.8"></label><button id="wipe">امسح الليستة</button><button id="mok">تم</button>';
+const title=()=>$('song').textContent=songs.length?(cur+1)+'/'+songs.length+' '+songs[cur].name:'ما كاش أغاني، زيد MP3 من هاتفك';
+function playSong(i){if(!songs.length)return;cur=(i+songs.length)%songs.length;URL.revokeObjectURL(player.src);player.src=songs[cur].url||URL.createObjectURL(songs[cur].file);closeYt();player.play().catch(()=>{});title()}
+const store=mode=>db.transaction('s',mode).objectStore('s');
+try{const rq=indexedDB.open('7oma-music',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('s',{autoIncrement:true});rq.onsuccess=()=>{db=rq.result;store('readonly').getAll().onsuccess=e=>{songs=e.target.result.concat(songs);title()}}}catch(e){}
+$('files').onchange=e=>{const first=songs.length;for(const f of e.target.files){const o={name:f.name,file:f};songs.push(o);if(db)store('readwrite').add(o)}e.target.value='';if(player.paused)playSong(first);else title()};
+$('play').onclick=()=>{if(!player.src)playSong(cur);else if(player.paused)player.play();else player.pause()};
+$('next').onclick=()=>playSong(cur+1);$('prev').onclick=()=>playSong(cur-1);player.onended=()=>playSong(cur+1);
+player.volume=.8;$('mvol').oninput=e=>player.volume=+e.target.value;
+$('wipe').onclick=()=>{player.pause();player.removeAttribute('src');songs=[];cur=0;if(db)store('readwrite').clear();title()};
+$('mok').onclick=()=>mu.style.display='none';
+const note=el('button','note');note.textContent='🎵';note.onclick=()=>mu.style.display='flex';
+
+// bundled songs + YouTube
+songs=(window.SONGS||[]).map(f=>({name:f.replace(/\.mp3$/i,''),url:encodeURIComponent(f)}));title();
+const yt=el('div','yt');function closeYt(){const y=$('yt');if(y){y.innerHTML='';y.style.display='none'}}
+$('mok').insertAdjacentHTML('beforebegin','<label>رابط يوتيوب (يحتاج النت)<input id="link" type="url" dir="ltr"></label><button id="ytgo">شغل الرابط</button>');
+$('ytgo').onclick=()=>{const v=$('link').value.match(/(?:youtu\.be\/|v=|shorts\/|live\/|embed\/)([\w-]{11})/);if(!v){$('song').textContent='الرابط ماشي صحيح';return}
+ player.pause();yt.innerHTML='<button>✖</button><iframe allow="autoplay; encrypted-media" src="https://www.youtube.com/embed/'+v[1]+'?autoplay=1&playsinline=1"></iframe>';yt.style.display='block';yt.firstChild.onclick=closeYt;mu.style.display='none'};
+
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000,.05);last=now;
  const[name,,L,,top,acc]=CARS[S.car],c=cfg(),f=new T.Vector3(Math.sin(ang),0,Math.cos(ang));
  let s=vel.dot(f);const lat=vel.clone().addScaledVector(f,-s);let steer=0;
- if(!garage){steer=(k.l?1:0)-(k.r?1:0)||-wheel;const boost=1+c.eng*.12,run=engine&&!door;
+ if(!garage&&!over){steer=(k.l?1:0)-(k.r?1:0)||-wheel;const boost=1+c.eng*.12,run=engine&&!door;
   if(k.g&&run&&s<top*boost)s+=acc*boost*dt;if(k.b){if(s>1)s-=30*dt;else if(run&&s>-10)s-=8*dt}
   s*=1-(k.h?.9:.25)*dt;ang+=steer*(k.h?2.6:1.7)*dt*Math.max(-1,Math.min(1,s/9))/(1+Math.abs(s)/70);
   lat.multiplyScalar(Math.exp(-(k.h?1:wx==3?3:7)*dt));vel.copy(f).multiplyScalar(s).add(lat);
   const nx=pos.clone().addScaledVector(vel,dt);
-  if(solid.some(b=>Math.abs(nx.x-b[0])<b[2]+1.3&&Math.abs(nx.z-b[1])<b[2]+1.3)||traffic.some(t=>{if(!t.g.visible)return false;const q=t.g.position;return Math.abs(q.x-nx.x)<2&&Math.abs(q.z-nx.z)<3.8&&q.distanceTo(nx)<q.distanceTo(pos)}))vel.multiplyScalar(-.3);else pos.copy(nx);
+  if(solid.some(b=>Math.abs(nx.x-b[0])<b[2]+1.3&&Math.abs(nx.z-b[1])<b[2]+1.3)||traffic.some(t=>{if(!t.g.visible)return false;const q=t.g.position;return Math.abs(q.x-nx.x)<2&&Math.abs(q.z-nx.z)<3.8&&q.distanceTo(nx)<q.distanceTo(pos)})){crash(s);vel.multiplyScalar(-.3)}else pos.copy(nx);
   const slip=lat.length();if(slip>4&&Math.abs(s)>8){drift+=slip*dt*100}else if(drift>0){S.money+=drift*10;msg='تخياطة شابة +'+dz(drift*10);drift=0;save()}
   for(const o of coins)if(o.visible&&o.position.distanceTo(pos)<2.5){o.visible=false;S.money+=10000;msg='+'+dz(10000);save();setTimeout(()=>o.visible=true,20000)}}
  car.position.copy(pos);car.rotation.y=ang;if(garage){car.position.set(-600,0,0);car.rotation.y=spin}world(dt,now);
  for(const w of wheels){w.spin.rotation.x+=s*dt/.42;w.w.rotation.y=w.front?steer*.45:0}
  const blink=now%700<350;
- ft+=dt;if(++fn==60){pr=Math.max(.6,Math.min(1.25,pr+(ft>1.6?-.15:ft<1.1?.1:0)));R.setPixelRatio(pr);resize();ft=fn=0}
+ ft+=dt;if(++fn==60&&S.set.q=='auto'){pr=Math.max(.6,Math.min(1.25,pr+(ft>1.6?-.15:ft<1.1?.1:0)));R.setPixelRatio(pr);resize();ft=fn=0}
  lamps.head.forEach(h=>{if(h.isLight){h.visible=light;h.intensity=1.5}else h.material.emissiveIntensity=light?1:0});
  lamps.tail.forEach(h=>h.material.emissiveIntensity=k.b?1:light?.4:0);
  lamps.l.forEach(h=>h.material.emissiveIntensity=(sig&1)&&blink?1:0);lamps.r.forEach(h=>h.material.emissiveIntensity=(sig&2)&&blink?1:0);
@@ -260,6 +338,6 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min((now-last)/1000
  if(garage){cam.position.set(-600+2.2,1.9,6.2);cam.lookAt(-600,.45,0)}
  else{const[d,h]=[[8,3.6],[15,8],[-.8,1.6]][view];cam.position.lerp(pos.clone().addScaledVector(f,-d).setY(h),view==2?1:.12);cam.lookAt(pos.clone().addScaledVector(f,6).setY(1))}
  $('info').textContent='💰 '+dz(S.money)+(garage?'':' | '+Math.round(Math.abs(s)*3.6)+' km/h | '+(s<-.5?'R':Math.abs(s)<.5?'N':Math.min(6,1+Math.floor(Math.abs(s)/10)))+(drift?' | 🔥 '+Math.floor(drift):''))+' '+msg+' | '+W8[wx][0];
- R.render(sc,cam)}
-weather();ui();requestAnimationFrame(loop);
+ extra(dt,now,s);R.render(sc,cam)}
+weather();ui();apply();requestAnimationFrame(loop);
 </script></body></html>
