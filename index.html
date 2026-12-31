@@ -61,8 +61,8 @@ canvas{touch-action:none}
 <div class="p h" id="steer"></div>
 <div class="p h" id="ped"></div>
 <div class="p" id="gar"></div>
-<div id="sig">dev midou | Insta: midou._.087 | V2.4</div>
-<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... V2.4</div>
+<div id="sig">dev midou | Insta: midou._.087 | V2.5</div>
+<div id="load" style="position:fixed;top:45%;width:100%;text-align:center">جاري التحميل... V2.5</div>
 <script>onerror=(m,u,l)=>{document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;top:45%;left:10px;right:10px;direction:ltr;color:#ff6;z-index:9">'+m+' ('+l+')</div>')}</script>
 <script src="three.min.js"></script>
 <script src="GLTFLoader.js"></script>
@@ -340,6 +340,14 @@ function account(){const first=!S.name;who.innerHTML='<b>'+(first?'دير حسا
  if(!first)$('nno').onclick=()=>who.style.display='none'}
 const me=el('button','me');me.textContent='👤';me.onclick=account;if(!S.name)account();
 const ADMIN='midou2027'; // admin password
+// self gifts: tap the signature, then type the admin password
+const adm=el('div','adm');adm.className='box';
+adm.innerHTML='<b>لوحة المطور</b><input id="apass" type="password" placeholder="كلمة السر"><input id="amoney" type="number" placeholder="الدراهم DZ"><select id="acar"></select><button id="agm">زيد الدراهم</button><button id="agc">زيد السيارة</button><button id="ax">سكر</button>';
+CARS.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c[0];$('acar').appendChild(o)});
+const mark=$('sig');mark.style.zIndex=6;mark.onclick=()=>adm.style.display='flex';$('ax').onclick=()=>adm.style.display='none';
+const allowed=()=>{const ok=$('apass').value===ADMIN;if(!ok)msg='كلمة السر غالطة';return ok},done=()=>{save();adm.style.display='none';if(garage)ui()};
+$('agm').onclick=()=>{if(!allowed())return;const v=Math.trunc(+$('amoney').value)||0;S.money=Math.max(0,S.money+v);msg='🎁 '+dz(Math.abs(v));done()};
+$('agc').onclick=()=>{if(!allowed())return;const c=+$('acar').value;if(!S.own.includes(c))S.own.push(c);S.car=c;msg='🎁 '+CARS[c][0];done()};
 // local wifi room, up to 6 players
 const Lan=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Lan,myId=Math.random().toString(36).slice(2,8),mates=new Map();let online=false,sent=0;
 const code=ip=>{const[a,b,c,d]=ip.split('.').map(Number),n=a==10?b*65536+c*256+d:a==192?17000000+c*256+d:18000000+(b-16)*65536+c*256+d;return n.toString(36).toUpperCase().padStart(5,'0')};

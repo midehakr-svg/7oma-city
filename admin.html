@@ -12,7 +12,7 @@ const addr=t=>{let n=parseInt(t,36);if(n>=18000000){n-=18000000;return'172.'+(16
 function draw(){const L=$('list');L.innerHTML='';for(const[id,p]of players){if(Date.now()-p.t>5000){players.delete(id);if(to==id)to=null;continue}const b=document.createElement('button');b.textContent=p.n;b.className=id==to?'on':'';b.onclick=()=>{to=id;draw()};L.append(b)}}
 setInterval(draw,1000);
 if(Lan)Lan.addListener('msg',e=>{try{const d=JSON.parse(e.d);if(!d.gift&&d.id)players.set(String(d.id),{n:String(d.n),t:Date.now()})}catch(x){}});
-$('join').onclick=async()=>{try{await Lan.join({ip:addr($('code').value.trim())});$('st').textContent='دخلت ✅'}catch(x){$('st').textContent='ما لقيتش الغرفة'}};
+$('join').onclick=async()=>{try{await Lan.join({ip:addr($('code').value.trim())});$('st').textContent='دخلت ✅'}catch(x){$('st').textContent='ما لقيتش الغرفة: '+((x&&x.message)||x)}};
 function gift(g){if(!to){$('st').textContent='اختار لاعب';return}Lan.send({d:JSON.stringify(Object.assign({id:'admin',gift:1,to:to,pass:$('pass').value},g))});$('st').textContent='تبعث لـ '+players.get(to).n}
 $('gm').onclick=()=>{const v=Math.trunc(+$('money').value);if(v)gift({money:v})};$('gc').onclick=()=>gift({car:+$('car').value});
 </script></body></html>
